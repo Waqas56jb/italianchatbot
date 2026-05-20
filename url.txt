@@ -1,1 +1,1 @@
-https://italian-chatbot.vercel.app
+http://localhost:5173

@@ -8,10 +8,6 @@ const app = express();
 app.use(cors({ origin: "*" }));
 app.use(express.json());
 
-const isVercel = Boolean(process.env.VERCEL);
-const isAzure = Boolean(process.env.WEBSITE_SITE_NAME);
-const useWebsocketOnly = isVercel || isAzure;
-
 function buildBotPayload(text) {
   return {
     sender: "bot",
@@ -65,8 +61,8 @@ function attachSocketIO(httpServer) {
   const io = new Server(httpServer, {
     cors: { origin: "*", methods: ["GET", "POST"] },
     addTrailingSlash: false,
-    transports: useWebsocketOnly ? ["websocket"] : ["websocket", "polling"],
-    allowUpgrades: !useWebsocketOnly,
+    transports: ["websocket", "polling"],
+    allowUpgrades: true,
   });
 
   function replyToUser(socket, text) {
@@ -99,10 +95,8 @@ attachSocketIO(server);
 
 const PORT = process.env.PORT || 3000;
 
-if (!isVercel) {
-  server.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
-  });
-}
+server.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+});
 
 module.exports = server;

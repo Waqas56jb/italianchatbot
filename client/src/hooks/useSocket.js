@@ -154,9 +154,7 @@ export function useSocket({ onBotMessage, onBotTyping }) {
       if (text && onBotMessageRef.current) {
         onBotMessageRef.current(text, timestamp);
       }
-    } catch {
-      /* ignore */
-    }
+    } catch (_err) {}
   }, []);
 
   return { connectionStatus, sendUserMessage, resetOnServer };

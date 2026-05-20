@@ -116,7 +116,6 @@ function findMenuItem(text) {
   return all.find((item) => t.includes(item.name.toLowerCase()));
 }
 
-/** Match UI chips + natural questions (works in any stage). */
 function matchGlobalIntent(text) {
   if (!text) return null;
 
