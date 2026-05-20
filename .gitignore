@@ -4,6 +4,10 @@ dist/
 .env.*
 !.env.example
 .env.local
+.env.txt
+server/.env
+server/.env.txt
+client/.env
 *.log
 .DS_Store
 Thumbs.db

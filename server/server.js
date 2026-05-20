@@ -9,6 +9,8 @@ app.use(cors({ origin: "*" }));
 app.use(express.json());
 
 const isVercel = Boolean(process.env.VERCEL);
+const isAzure = Boolean(process.env.WEBSITE_SITE_NAME);
+const useWebsocketOnly = isVercel || isAzure;
 
 function buildBotPayload(text) {
   return {
@@ -63,8 +65,8 @@ function attachSocketIO(httpServer) {
   const io = new Server(httpServer, {
     cors: { origin: "*", methods: ["GET", "POST"] },
     addTrailingSlash: false,
-    transports: isVercel ? ["websocket"] : ["websocket", "polling"],
-    allowUpgrades: !isVercel,
+    transports: useWebsocketOnly ? ["websocket"] : ["websocket", "polling"],
+    allowUpgrades: !useWebsocketOnly,
   });
 
   function replyToUser(socket, text) {
