@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+// I use this so the guest can type messages and send with Enter or the send button
 export default function ChatInputBar({ onSend, disabled }) {
   const [value, setValue] = useState("");
 

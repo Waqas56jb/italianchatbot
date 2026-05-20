@@ -1,3 +1,4 @@
+// I use this while waiting for Luca's reply — shows the three animated dots
 export default function TypingIndicator() {
   return (
     <div className="msg-row bot typing-indicator">

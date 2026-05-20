@@ -19,6 +19,7 @@ const SOCKET_OPTS = {
 
 let sharedSocket = null;
 
+// I use this so only one Socket.IO connection is open per browser tab (navbar status stays correct)
 function getSharedSocket() {
   const sessionId = getSessionId();
   if (sharedSocket && !sharedSocket.disconnected) {
@@ -35,6 +36,7 @@ function getSharedSocket() {
   return sharedSocket;
 }
 
+// I use this to read bot replies the same way whether they come from socket or HTTP
 function parseBotPayload(payload) {
   const text =
     typeof payload === "string"
@@ -45,6 +47,7 @@ function parseBotPayload(payload) {
   return { text, timestamp };
 }
 
+// I use this hook for Socket.IO chat + HTTP fallback + connection badge in the navbar
 export function useSocket({ onBotMessage, onBotTyping }) {
   const socketRef = useRef(null);
   const [connectionStatus, setConnectionStatus] = useState("connecting");
@@ -106,6 +109,7 @@ export function useSocket({ onBotMessage, onBotTyping }) {
     };
   }, []);
 
+  // I use this when the user sends a message — tries WebSocket first, then POST /api/chat
   const sendUserMessage = useCallback(async (text) => {
     if (sendingRef.current) return false;
     sendingRef.current = true;
@@ -139,6 +143,7 @@ export function useSocket({ onBotMessage, onBotTyping }) {
     }
   }, []);
 
+  // I use this when the user clicks Reset — new session id and tells Luca to start over
   const resetOnServer = useCallback(async () => {
     resetSessionId();
     const socket = socketRef.current;

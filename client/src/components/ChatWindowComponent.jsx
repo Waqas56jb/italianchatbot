@@ -2,6 +2,7 @@ import MessageList from "./MessageList.jsx";
 import QuickReplies from "./QuickReplies.jsx";
 import ChatInputBar from "./ChatInputBar.jsx";
 
+// I use this to combine message list, quick chips, and input in one chat card
 export default function ChatWindowComponent({
   messages,
   isTyping,

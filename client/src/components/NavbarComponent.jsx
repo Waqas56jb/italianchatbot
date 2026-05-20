@@ -10,6 +10,7 @@ const DOT_COLORS = {
   connecting: "#f39c12",
 };
 
+// I use this for the top bar — brand, connection badge, Export and Reset buttons
 export default function NavbarComponent({
   connectionStatus,
   onExport,

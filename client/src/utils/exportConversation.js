@@ -1,3 +1,4 @@
+// I use this for the Export button — downloads the full chat as .json with sender, text, and timestamp
 export function downloadConversationJson(messages) {
   const payload = {
     restaurant: "Bella Napoli",

@@ -4,28 +4,34 @@ const { getSession, resetSession, pushHistory } = require("./sessionStore");
 const HARD_FAIL_LIMIT = 4;
 const CHIPS = intents.chipPhrases;
 
+// I use this to clean user text before keyword matching — "Hi!" and "hi" work the same
 function normalize(text) {
   return (text || "").toLowerCase().trim().replace(/[?!.]+$/g, "").replace(/\s+/g, " ");
 }
 
+// I use this for keyword-spotting from intents.json — core of Task 1 (no AI)
 function includesKeyword(text, list) {
   return list.some((kw) => text.includes(kw));
 }
 
+// I use this when the guest asks "what pasta do you have?" instead of ordering by name
 function isInquiry(text) {
   return /(what|which|do you have|show|list|tell me|can i see|any|available)/.test(text);
 }
 
+// I use this for the greeting feature — hi, ciao, buonasera start the conversation
 function isGreeting(text) {
   const t = text.replace(/[^a-z\s]/g, "");
   return includesKeyword(t, intents.keywords.greeting) && t.length < 25;
 }
 
+// I use this for soft fallback — different message each time so the bot does not repeat itself
 function pickSoftFallback(session) {
   const options = intents.softFallbacks.filter((m) => m !== session.lastBot);
   return options[Math.floor(Math.random() * options.length)] || intents.softFallbacks[0];
 }
 
+// I use this when the user asks for the full menu (quick chip or typed "menu")
 function menuBlock() {
   const m = intents.menu;
   return (
@@ -38,6 +44,7 @@ function menuBlock() {
   );
 }
 
+// I use this for the Pizza quick-reply and pizza category questions
 function listPizzas() {
   return (
     `Our pizzas tonight:\n${intents.menu.pizzas.map((p) => `• **${p}**`).join("\n")}\n\n` +
@@ -45,6 +52,7 @@ function listPizzas() {
   );
 }
 
+// I use this for the Pasta quick-reply and pasta category questions
 function listPastas() {
   return (
     `Our pasta dishes:\n${intents.menu.pastas.map((p) => `• **${p}**`).join("\n")}\n\n` +
@@ -52,6 +60,7 @@ function listPastas() {
   );
 }
 
+// I use this for the Drinks quick-reply and drink list step in the order flow
 function listDrinks() {
   return (
     `Our drinks:\n${intents.menu.drinks.map((d) => `• **${d}**`).join("\n")}\n\n` +
@@ -59,6 +68,7 @@ function listDrinks() {
   );
 }
 
+// I use this for the Dessert quick-reply and dessert step before checkout
 function listDesserts() {
   return (
     `Our desserts:\n${intents.menu.desserts.map((d) => `• **${d}**`).join("\n")}\n\n` +
@@ -66,6 +76,7 @@ function listDesserts() {
   );
 }
 
+// I use this at confirm stage — shows full order memory (dishes, drinks, service, contact)
 function orderSummary(order) {
   const lines = [];
   if (order.items.length) {
@@ -83,12 +94,14 @@ function orderSummary(order) {
   return lines.join("\n");
 }
 
+// I use this after a good reply — resets soft-fail counter and avoids repeating the same line
 function setReply(session, message) {
   session.lastBot = message;
   session.softFails = 0;
   return message;
 }
 
+// I use this for soft fallback (rephrase) and hard fallback (restart after 4 fails) — professor requirement
 function failUnderstand(session) {
   session.softFails += 1;
   if (session.softFails >= HARD_FAIL_LIMIT) {
@@ -100,11 +113,13 @@ function failUnderstand(session) {
   return pickSoftFallback(session);
 }
 
+// I use this to format custom dish names the user types that are not in the menu list
 function capitalize(s) {
   if (!s) return "";
   return s.trim().charAt(0).toUpperCase() + s.trim().slice(1);
 }
 
+// I use this to match pizza/pasta/drink/dessert names from intents.json without changing source code
 function findMenuItem(text) {
   const t = normalize(text);
   const all = [
@@ -116,6 +131,7 @@ function findMenuItem(text) {
   return all.find((item) => t.includes(item.name.toLowerCase()));
 }
 
+// I use this so menu/bill/chips work in any step — guest is never stuck in one stage
 function matchGlobalIntent(text) {
   if (!text) return null;
 
@@ -171,6 +187,7 @@ function matchGlobalIntent(text) {
   return null;
 }
 
+// I use this to jump the flow when user taps a chip or says menu/pizza mid-order
 function handleGlobalIntent(session, intent) {
   if (typeof intent === "object" && intent.type === "ADD_ITEM") {
     session.pending = { name: intent.item.name, category: intent.item.type };
@@ -220,6 +237,7 @@ function handleGlobalIntent(session, intent) {
   }
 }
 
+// I use this in the quantity step — understands "2" or words like "two"
 function extractQuantity(text) {
   const match = text.match(/\b(\d{1,2})\b/);
   if (match) return parseInt(match[1], 10);
@@ -230,6 +248,7 @@ function extractQuantity(text) {
   return null;
 }
 
+// I use this after reset or first hi — Luca introduces himself and steers the guest to order
 function introMessage() {
   return (
     `Buonasera! I am **Luca**, your waiter at *${intents.restaurant}*. ✨\n\n` +
@@ -238,6 +257,7 @@ function introMessage() {
   );
 }
 
+// I use this as the main brain — runs the 20+ Q&A order flow and remembers the cart per session
 function processMessage(sessionId, userText) {
   const session = getSession(sessionId);
   session._id = sessionId;
@@ -482,6 +502,7 @@ function processMessage(sessionId, userText) {
   return reply;
 }
 
+// I use this when the UI sends reset — same as hard fallback but triggered by the Reset button
 function resetConversation(sessionId) {
   resetSession(sessionId);
   const session = getSession(sessionId);

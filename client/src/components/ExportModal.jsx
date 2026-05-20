@@ -1,3 +1,4 @@
+// I use this after JSON export — tells the user the file was downloaded
 export default function ExportModal({ show, onClose }) {
   if (!show) return null;
 

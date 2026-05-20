@@ -18,6 +18,7 @@ const WELCOME_MESSAGE = {
 const OFFLINE_REPLY =
   "Mi dispiace! I can't reach the kitchen right now. Please make sure the server is running. 🔧";
 
+// I use this as the main screen — wires chat UI, socket, export, and reset together
 export default function App() {
   const [messages, setMessages] = useState([WELCOME_MESSAGE]);
   const [isTyping, setIsTyping] = useState(false);
@@ -25,6 +26,7 @@ export default function App() {
   const [showExportModal, setShowExportModal] = useState(false);
   const unlockTimerRef = useRef(null);
 
+  // I use this so the input unlocks if the server never answers (safety timeout)
   const clearUnlockTimer = () => {
     if (unlockTimerRef.current) {
       clearTimeout(unlockTimerRef.current);
@@ -32,6 +34,7 @@ export default function App() {
     }
   };
 
+  // I use this to add user or bot lines to the chat list with a timestamp on each
   const addMessage = useCallback((sender, text, timestamp) => {
     setMessages((prev) => [
       ...prev,
@@ -44,6 +47,7 @@ export default function App() {
     ]);
   }, []);
 
+  // I use this when Luca's reply arrives — stops typing dots and shows the message
   const handleBotMessage = useCallback(
     (text, timestamp) => {
       setIsTyping(false);
@@ -59,6 +63,7 @@ export default function App() {
     onBotTyping: setIsTyping,
   });
 
+  // I use this when the user sends text or taps a quick-reply chip
   const sendMessage = useCallback(
     async (text) => {
       const trimmed = text.trim();
@@ -86,6 +91,7 @@ export default function App() {
     [addMessage, inputDisabled, sendUserMessage]
   );
 
+  // I use this for the Export button — saves the whole conversation as JSON
   const handleExport = () => {
     if (messages.length === 0) {
       window.alert("No messages to export yet!");
@@ -95,6 +101,7 @@ export default function App() {
     setShowExportModal(true);
   };
 
+  // I use this for the Reset button — clears UI and restarts Luca on the server
   const handleReset = async () => {
     if (!window.confirm("Reset conversation and start over? 🍕")) return;
     clearUnlockTimer();

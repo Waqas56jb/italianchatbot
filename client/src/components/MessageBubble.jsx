@@ -1,11 +1,13 @@
 import { formatTime } from "../utils/formatTime.js";
 
+// I use this so Luca can show **bold** and line breaks in bot bubbles
 function formatBotText(text) {
   return text
     .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
     .replace(/\n/g, "<br>");
 }
 
+// I use this to keep user messages safe while still showing plain text
 function escapeHtml(str) {
   return str
     .replace(/&/g, "&amp;")
@@ -14,6 +16,7 @@ function escapeHtml(str) {
     .replace(/\n/g, "<br>");
 }
 
+// I use this for one row in the chat — user/bot avatar, text, and timestamp
 export default function MessageBubble({ sender, text, timestamp }) {
   const isBot = sender === "bot";
   const avatar = isBot ? "🧑‍🍳" : "👤";

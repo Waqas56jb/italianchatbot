@@ -7,6 +7,7 @@ const CHIPS = [
   { label: "💶 Bill", text: "Can I get the bill please?" },
 ];
 
+// I use this for the quick-reply chips — same phrases as server/bot/intents.json chipPhrases
 export default function QuickReplies({ onSelect, disabled }) {
   return (
     <div className="quick-replies">

@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import MessageBubble from "./MessageBubble.jsx";
 import TypingIndicator from "./TypingIndicator.jsx";
 
+// I use this for the alternating Q&A list and auto-scroll when new messages arrive
 export default function MessageList({ messages, isTyping }) {
   const areaRef = useRef(null);
 
